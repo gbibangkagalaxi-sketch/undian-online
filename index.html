@@ -8,7 +8,7 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
     body { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
     .card { background: #ffffff; padding: 36px 30px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35); width: 100%; max-width: 440px; border-top: 6px solid #EF4444; position: relative; }
-    .badge { display: inline-block; background: #fef3c7; color: #b45309; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .badge { display: inline-block; background: #fef3c7; color: #b45309; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 999px; margin-bottom: 10px; letter-spacing: 0.5px; text-transform: uppercase; text-align: center; line-height: 1.4; }
     h2 { margin: 0 0 6px 0; color: #0f172a; font-size: 24px; }
     p.subtitle { margin: 0 0 24px 0; color: #64748b; font-size: 14px; }
     .form-group { margin-bottom: 18px; }
@@ -35,14 +35,13 @@
   <div class="card">
     <!-- 1. WADAH FORM REGISTRASI PESERTA -->
     <div id="formContainer">
-      <!-- Menambahkan style inline agar hanya badge ini yang ke tengah -->
       <div style="display: flex; justify-content: center; margin-bottom: 10px;">
         <span class="badge">NATAL WGI JALAN BANGKA & GALAXI</span>
       </div>
-      <h2>Formulir Data Undian</h2>
+      <h2>Formulir Peserta Undian</h2>
       <p class="subtitle">Silakan lengkapi data diri Anda untuk mengikuti pengundian.</p>
 
-      <form id="undianForm" action="https://script.google.com/macros/s/AKfycby41pm6CCq9OTb4LGWy2wpX_lBPwulPLEbAN_szZ8jhYMsQSrzBbRoFx9tYO-3MC3hM/exec" method="POST" onsubmit="handleFormSubmit(event)">
+    <form id="undianForm" action="https://script.google.com/macros/s/AKfycby41pm6CCq9OTb4LGWy2wpX_lBPwulPLEbAN_szZ8jhYMsQSrzBbRoFx9tYO-3MC3hM/exec" method="POST" onsubmit="handleFormSubmit(event)">
         <div class="form-group">
           <label for="nama">Nama Lengkap</label>
           <input type="text" id="nama" name="nama" placeholder="Masukkan nama lengkap Anda" required>
