@@ -175,10 +175,10 @@
 <body>
 
   <div class="card">
-       <!-- 1. WADAH FORM REGISTRASI PESERTA -->
+    <!-- 1. WADAH FORM REGISTRASI PESERTA -->
     <div id="formContainer">
       <div style="display: flex; justify-content: center; margin-bottom: 10px;">
-        <span class="badge">NATAL KELUARGA BESAR SMKN 1 PALANGKA RAYA 2026</span>
+        <span class="badge">NATAL UMUM GBI BANGKA & GALAXI 2026</span>
       </div>
       <h2>Formulir Peserta Undian</h2>
       <p class="subtitle">Silakan lengkapi data diri Anda untuk mengikuti pengundian.</p>
@@ -189,8 +189,8 @@
           <input type="text" id="nama" name="nama" placeholder="Masukkan nama lengkap Anda" required style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
         </div>
         <div class="form-group">
-          <label for="instansi">kelas dan Jurusan</label>
-          <input type="text" id="instansi" name="instansi" placeholder="Contoh: X TKR" required>
+          <label for="instansi">Asal Gereja / Instansi</label>
+          <input type="text" id="instansi" name="instansi" placeholder="Contoh: GBI Bangka" required>
         </div>
         <div class="form-group">
           <label for="hp">Nomor HP / WhatsApp</label>
@@ -229,7 +229,7 @@
       <form id="adminForm" onsubmit="simpanPengaturan(event)">
         <div class="form-group">
           <label for="statusForm">Status Formulir</label>
-          <select id="statusForm">
+          <select id="statusForm" onchange="cekStatusKunciManual()">
             <option value="BUKA">BUKA (Pendaftaran Aktif)</option>
             <option value="TUTUP">TUTUP (Kunci Manual)</option>
           </select>
@@ -237,7 +237,7 @@
         <div class="form-group">
           <label for="batasWaktu">Batas Tanggal & Jam</label>
           <input type="datetime-local" id="batasWaktu">
-          <small style="color: #64748b; font-size: 11px; display:block; margin-top:4px;">Kosongkan jika tidak memakai batas waktu.</small>
+          <small style="color: #64748b; font-size: 11px; display:block; margin-top:4px;">Kosongkan jika tidak memakai batas waktu. Otomatis mundur 1 hari saat dikunci manual.</small>
         </div>
         <button type="submit" id="saveAdminBtn" style="background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);">Simpan Pengaturan</button>
         <button type="button" class="btn-secondary" onclick="keluarPanelAdmin()" style="margin-top:10px; background: #cbd5e1; color: #334155;">Kembali ke Form</button>
@@ -250,108 +250,127 @@
     
     function handleFormSubmit(e) {
       e.preventDefault();
-      const t = document.getElementById("submitBtn");
-      t.disabled = !0;
-      t.textContent = "Mendaftarkan...";
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Mendaftarkan...";
       
-      const n = document.getElementById("nama").value,
-            a = document.getElementById("instansi").value,
-            o = document.getElementById("hp").value,
-            r = new URLSearchParams();
+      const nama = document.getElementById("nama").value,
+            instansi = document.getElementById("instansi").value,
+            hp = document.getElementById("hp").value,
+            formData = new URLSearchParams();
             
-      r.append("nama", n);
-      r.append("instansi", a);
-      r.append("hp", o);
+      formData.append("nama", nama);
+      formData.append("instansi", instansi);
+      formData.append("hp", hp);
       
       fetch(SCRIPT_URL, {
         method: "POST",
-        body: r.toString(),
+        body: formData.toString(),
         headers: { "Content-Type": "application/x-www-form-urlencoded" }
       })
-      .then(e => e.json())
-      .then(e => {
-        if ("timeout" === e.result) {
+      .then(res => res.json())
+      .then(data => {
+        if ("timeout" === data.result) {
           alert("Mohon maaf, pendaftaran undian sudah ditutup!");
-          t.disabled = !0;
-          t.textContent = "Pendaftaran Ditutup";
-        } else if ("duplicate_ignored" === e.result) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Pendaftaran Ditutup";
+        } else if ("duplicate_ignored" === data.result) {
           alert("Nama Anda sudah terdaftar sebelumnya!");
-          t.disabled = !1;
-          t.textContent = "Daftarkan Nomor Undian";
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Daftarkan Nomor Undian";
         } else {
-          document.getElementById("resNama").textContent = n;
-          document.getElementById("resInstansi").textContent = a;
-          document.getElementById("resHp").textContent = o;
-          showSuccess();
-        }
-      })
-      .catch(() => {
-        document.getElementById("resNama").textContent = n;
-        document.getElementById("resInstansi").textContent = a;
-        document.getElementById("resHp").textContent = o;
-        showSuccess();
-      });
-    }
-    
-    function showSuccess() {
-      document.getElementById("formContainer").style.display = "none";
-      document.getElementById("successScreen").style.display = "block";
-      document.getElementById("undianForm").reset();
-      const e = document.getElementById("submitBtn");
-      e.disabled = !1;
-      e.textContent = "Daftarkan Nomor Undian";
-    }
-    
-    function resetForm() {
-      document.getElementById("successScreen").style.display = "none";
-      document.getElementById("formContainer").style.display = "block";
-    }
-    
-    function keluarPanelAdmin() {
+          document.getElementById("resNama").textContent = nama;
+document.getElementById("resInstansi").textContent = instansi;
+document.getElementById("resHp").textContent = hp;
+showSuccess();
+}
+})
+.catch(() => {
+document.getElementById("resNama").textContent = nama;
+document.getElementById("resInstansi").textContent = instansi;
+document.getElementById("resHp").textContent = hp;
+showSuccess();
+});
+}
+function showSuccess() {
+document.getElementById("formContainer").style.display = "none";
+document.getElementById("successScreen").style.display = "block";
+document.getElementById("undianForm").reset();
+const submitBtn = document.getElementById("submitBtn");
+submitBtn.disabled = false;
+submitBtn.textContent = "Daftarkan Nomor Undian";
+}
+function resetForm() {
+document.getElementById("successScreen").style.display = "none";
+document.getElementById("formContainer").style.display = "block";
+}
+function keluarPanelAdmin() {
 document.getElementById("adminScreen").style.display = "none";
 document.getElementById("formContainer").style.display = "block";
 }
+// Fungsi format tanggal lokal ke format input datetime-local (YYYY-MM-DDTHH:mm)
+function formatToDateTimeLocal(dateObj) {
+const localDate = new Date(dateObj.getTime() - (dateObj.getTimezoneOffset() * 60000));
+return localDate.toISOString().slice(0, 16);
+}
+// Fungsi otomatis atur tanggal saat status diubah (TUTUP = mundur 1 hari, BUKA = hari ini + 5 jam)
+function cekStatusKunciManual() {
+const status = document.getElementById("statusForm").value;
+const inputBatasWaktu = document.getElementById("batasWaktu");
+if (status === "TUTUP") {
+const kemarin = new Date();
+kemarin.setDate(kemarin.getDate() - 1);
+inputBatasWaktu.value = formatToDateTimeLocal(kemarin);
+} else if (status === "BUKA") {
+const sekarang = new Date();
+sekarang.setHours(sekarang.getHours() + 5);
+inputBatasWaktu.value = formatToDateTimeLocal(sekarang);
+}
+}
 function bukaPanelAdmin() {
-const e = prompt("Masukkan Kata Sandi Admin:");
-if ("manukmangat" === e) {
+const password = prompt("Masukkan Kata Sandi Admin:");
+if ("manukmangat" === password) {
 document.getElementById("formContainer").style.display = "none";
 document.getElementById("adminScreen").style.display = "block";
 fetch(SCRIPT_URL)
-.then(e => e.json())
-.then(e => {
-if (e.status) document.getElementById("statusForm").value = e.status;
-if (e.batasWaktu) {
-const t = new Date(e.batasWaktu),
-style = new Date(t.getTime() - 6e4 * t.getTimezoneOffset()).toISOString().slice(0, 16);
-document.getElementById("batasWaktu").value = style;
+.then(res => res.json())
+.then(data => {
+if (data.status) {
+document.getElementById("statusForm").value = data.status;
+}
+if (data.batasWaktu) {
+const tglServer = new Date(data.batasWaktu);
+document.getElementById("batasWaktu").value = formatToDateTimeLocal(tglServer);
 }
 })
-.catch(e => console.log("Belum ada pengaturan awal."));
-} else if (null !== e) {
+.catch(() => console.log("Belum ada pengaturan awal."));
+} else if (null !== password) {
 alert("Kata sandi salah!");
 }
 }
 function simpanPengaturan(e) {
 e.preventDefault();
-const t = document.getElementById("saveAdminBtn");
-t.disabled = !0;
-t.textContent = "Menyimpan...";
-const n = document.getElementById("statusForm").value,
-style = document.getElementById("batasWaktu").value;
-let a = "";
-if (style) a = new Date(style).toISOString();
-const o = new URLSearchParams();
-o.append("action", "update_settings");
-o.append("statusForm", n);
-o.append("batasWaktu", a);
+const saveBtn = document.getElementById("saveAdminBtn");
+saveBtn.disabled = true;
+saveBtn.textContent = "Menyimpan...";
+const status = document.getElementById("statusForm").value;
+const batasWaktuInput = document.getElementById("batasWaktu").value;
+let isoBatasWaktu = "";
+if (batasWaktuInput) {
+isoBatasWaktu = new Date(batasWaktuInput).toISOString();
+}
+const payload = new URLSearchParams();
+payload.append("action", "update_settings");
+payload.append("statusForm", status);
+payload.append("batasWaktu", isoBatasWaktu);
 fetch(SCRIPT_URL, {
 method: "POST",
-body: o.toString(),
+body: payload.toString(),
 headers: { "Content-Type": "application/x-www-form-urlencoded" }
 })
-.then(e => e.json())
-.then(e => {
-if ("settings_saved" === e.result) {
+.then(res => res.json())
+.then(data => {
+if ("settings_saved" === data.result) {
 alert("Pengaturan backend berhasil disimpan!");
 keluarPanelAdmin();
 }
@@ -361,8 +380,8 @@ alert("Pengaturan terkirim dan disimpan di server Google!");
 keluarPanelAdmin();
 })
 .finally(() => {
-t.disabled = !1;
-t.textContent = "Simpan Pengaturan";
+saveBtn.disabled = false;
+saveBtn.textContent = "Simpan Pengaturan";
 });
 }
 </script>
